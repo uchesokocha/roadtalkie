@@ -228,7 +228,7 @@ fetch('release.json', {cache: 'no-cache'}).then(r => r.json()).then(j => {
   if (!j.api) return;
   server = new URL(j.api, location.href);
   // Any answer at all means it is there. No answer, no form.
-  return fetch(server).then(() => { document.getElementById('talkback').hidden = false; });
+  return fetch(server + '?do=ping', {method: 'POST'}).then(() => { document.getElementById('talkback').hidden = false; });
 }).catch(() => {});
 
 // Counts taps on Download. Nothing about the visitor is kept.
