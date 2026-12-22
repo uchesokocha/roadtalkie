@@ -1,8 +1,8 @@
 {
- "build": 1,
- "name": "1.0.0",
+ "build": 2,
+ "name": "1.0.1",
  "oldest": 1,
- "notes": "",
+ "notes": "Hands-free talking, works with the phone on its side, and clearer crowded roads",
  "home": "https://uchesokocha.github.io/roadtalkie/",
  "api": "https://igbowithprince.com/roadt/"
 }

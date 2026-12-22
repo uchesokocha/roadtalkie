@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RoadTalkie: talk to the car beside you</title>
-<meta name="description" content="A free Android walkie-talkie for drivers. Talk to the cars around you without internet.">
+<meta name="description" content="A free Android walkie-talkie for drivers, with hands-free talk. Talk to the cars around you without internet.">
 <meta property="og:title" content="RoadTalkie"><meta property="og:image" content="img/icon.png">
 <link rel="icon" href="img/icon.png">
 <style>
@@ -33,7 +33,19 @@ img{max-width:100%;height:auto;display:block}
 @keyframes wave{from{transform:rotate(-2deg) skewY(-2deg)}to{transform:rotate(2deg) skewY(3deg)}}
 .hero h1{margin-top:26px}
 .hero p{font-size:1.25rem;margin:22px 0 26px;font-weight:500}
-.hero .fine{font-size:1rem;margin-top:22px;max-width:23em}
+.price{display:flex;flex-wrap:wrap;align-items:center;gap:20px 26px;position:relative;z-index:1}
+.tag{position:relative;display:inline-block;font:400 1.7rem/1 Lilita,system-ui,sans-serif;background:var(--green);color:#fff;border:4px solid var(--ink);border-radius:8px 16px 16px 8px;padding:.42em .62em .42em 1.35em;rotate:-5deg;transform-origin:0 50%}
+.tag::before{content:"";position:absolute;left:.42em;top:50%;width:.5em;height:.5em;translate:0 -50%;background:var(--cream);border:3px solid var(--ink);border-radius:50%}
+.get .price{justify-content:center;margin:10px 0 24px}.get .price .btn{margin:0}
+
+.free{display:grid;grid-template-columns:minmax(0,1.15fr) 1fr;gap:64px;align-items:center}
+.free ul{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:20px}
+.free li p{margin:0}
+.free .tap{margin:28px 0 0;font-size:1rem;border-top:4px solid var(--ink);padding-top:16px}
+.side{position:relative;padding-bottom:44px}
+.side .glass{position:relative;z-index:1;border:9px solid var(--ink);border-radius:34px;overflow:hidden;background:var(--ink)}
+.side .glass img{border-radius:25px;width:100%}
+.side::before{content:"";position:absolute;left:50%;bottom:0;width:96px;height:80px;translate:-50% 0;background:var(--road);border:6px solid var(--ink);border-radius:14px 14px 30px 30px}
 .lane{position:relative;height:300px;margin-top:-40px}
 .hills{position:absolute;inset:auto 0 100px;height:120px;background:radial-gradient(circle at 50% 100%,#7CCB74 0 119px,transparent 120px) 0 0/300px 120px repeat-x;animation:slide 24s linear infinite}
 @keyframes slide{to{background-position-x:-300px}}
@@ -89,9 +101,10 @@ section{padding:88px 0}
 .get .btn{margin:10px 0 22px}
 footer{padding:26px 0;font-size:1rem}
 @media(max-width:760px){
-  section{padding:60px 0}.how,.talkback,.facts dl{grid-template-columns:1fr;gap:36px}
+  section{padding:60px 0}.how,.free,.talkback,.facts dl{grid-template-columns:1fr;gap:36px}
   .phone{max-width:270px;margin:auto}.wall{grid-template-columns:repeat(2,1fr)}
   .ride{--drift:7px;width:42vw}.r1{left:5%}.r2{left:53%}.lane{height:250px}.hero p{font-size:1.12rem}
+  .price{display:inline-block}.tag{position:absolute;right:-26px;top:-30px;font-size:1.3rem;rotate:7deg}.get .price{margin-top:34px}
 }
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -109,9 +122,8 @@ footer{padding:26px 0;font-size:1rem}
       </svg>
     </div>
     <h1>Talk to the car beside you.</h1>
-    <p>RoadTalkie turns your Android phone into a walkie-talkie for the road. No internet, no phone numbers, no winding down.</p>
-    <a class="btn" href="roadtalkie.apk" download>Download for Android</a>
-    <p class="fine">Free.</p>
+    <p>A walkie-talkie for the road, with hands-free talk. Leave the phone in its holder, hear who is knocking, and just speak. No internet needed.</p>
+    <div class="price"><a class="btn" href="roadtalkie.apk" download>Download for Android</a><span class="tag">Free</span></div>
   </div>
   <div class="lane" aria-hidden="true">
     <div class="hills"></div><div class="tar"></div>
@@ -122,13 +134,26 @@ footer{padding:26px 0;font-size:1rem}
 <div class="stripe"></div>
 
 <main>
-<section><div class="wrap how">
+<section><div class="wrap free">
+  <div class="side"><div class="glass"><img src="img/screen-talk.png" alt="RoadTalkie with the phone on its side, in a hands-free talk with another car" width="1520" height="720"></div></div>
+  <div>
+    <h2>Eyes on the road. Just speak.</h2>
+    <ul>
+      <li><h3>It tells you who is knocking</h3><p>Out loud, by name. Then it answers for you.</p></li>
+      <li><h3>Your voice is the button</h3><p>Speak and the mic opens. Stop and it closes.</p></li>
+      <li><h3>It says bye by itself</h3><p>When the talk goes quiet, or the other car drives off.</p></li>
+    </ul>
+    <p class="tap">Turn on Hands-free before you move. Knocking on a car first still takes a tap, so do that when you have stopped, or let your passenger do it.</p>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap how">
   <div>
     <h2>See who is around you</h2>
     <ol>
       <li><h3>Build your car</h3><p>Pick the make, model, year and paint. Snap a photo and the app matches the colour. That toy car is how other drivers see you.</p></li>
       <li><h3>Watch the road fill up</h3><p>Cars with RoadTalkie show up in front, behind or beside you, about where they really are.</p></li>
-      <li><h3>Tap a car and knock</h3><p>If they answer, hold the big button and talk. If they don't, no harm done.</p></li>
+      <li><h3>Tap a car and knock</h3><p>If they answer, talk. If they don't, no harm done.</p></li>
       <li><h3>Or go on open air</h3><p>Flat tyre? Need fuel? Ask every nearby driver who has open air on, all at once.</p></li>
     </ol>
   </div>
@@ -159,7 +184,9 @@ footer{padding:26px 0;font-size:1rem}
   <dl>
     <div><dt>How far does it reach?</dt><dd>Up to about 100 metres in the open. Expect less between moving cars.</dd></div>
     <div><dt>Does it use data?</dt><dd>No. Phones link directly by Bluetooth and Wi-Fi, and GPS works without internet. You only need data to download the app, sign up and get updates.</dd></div>
-    <div><dt>Who can call me?</dt><dd>Only phones that have been driven recently can knock, and nobody hears you until you answer. One tap blocks a car.</dd></div>
+    <div><dt>Who can call me?</dt><dd>Only phones that have been driven recently can knock, and nobody hears you until you answer, or until Hands-free answers if you turned it on. One tap blocks a car.</dd></div>
+    <div><dt>How many cars at once?</dt><dd>Up to 7 around you. You talk to one car at a time, or to all of them on open air.</dd></div>
+    <div><dt>Can I turn my phone sideways?</dt><dd>Yes. The road takes one side and the buttons take the other.</dd></div>
     <div><dt>What do others see?</dt><dd>Your toy car, the name you gave it, and where it is while you are in range. Never your phone number or plate.</dd></div>
     <div><dt>What do you keep about me?</dt><dd>Your name and email if you sign up, which is optional. We also count each phone once, with a scrambled ID. We never receive your location or your talks. If a driver reports a car, we can tell which phone it was. Delete your account in the app whenever you like.</dd></div>
     <div><dt>How do I get updates?</dt><dd>The app tells you when a new version is out, next time your phone is online and you are parked.</dd></div>
@@ -183,9 +210,9 @@ footer{padding:26px 0;font-size:1rem}
 <section class="get"><div class="wrap">
   <img src="img/icon.png" alt="" width="512" height="512">
   <h2>Oya, hit the road</h2>
-  <a class="btn" href="roadtalkie.apk" download>Download for Android</a>
+  <div class="price"><a class="btn" href="roadtalkie.apk" download>Download for Android</a><span class="tag">Free</span></div>
   <p>Open the file and allow the install when Android asks. Then get a friend to do the same, because it takes two cars to talk.</p>
-  <p><strong>Set it up before you drive, and keep your eyes on the road.</strong></p>
+  <p><strong>Set it up before you drive, put the phone in a holder, and keep your eyes on the road.</strong></p>
 </div></section>
 </main>
 <div class="stripe"></div>
