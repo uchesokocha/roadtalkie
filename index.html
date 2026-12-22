@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoadTalkie: talk to the car beside you</title>
+<meta name="description" content="A free Android walkie-talkie for drivers. Talk to the cars around you without internet.">
+<meta property="og:title" content="RoadTalkie"><meta property="og:image" content="img/icon.png">
+<link rel="icon" href="img/icon.png">
+<style>
+@font-face{font-family:Lilita;src:url(fonts/LilitaOne.ttf);font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/Figtree.ttf);font-weight:300 900;font-display:swap}
+:root{--ink:#1D1B26;--yellow:#FFC21A;--cream:#FFF6DC;--red:#E8432E;--green:#2FA35B;--sky:#8ED8F8;--road:#55535F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:18px/1.55 Figtree,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.btn,.tab{font-family:Lilita,system-ui,sans-serif;font-weight:400;line-height:1.02}
+h1{font-size:clamp(3rem,8vw,6rem);margin:0;max-width:9.5em;text-wrap:balance}
+h2{font-size:clamp(2.2rem,5vw,3.8rem);margin:0 0 .35em;text-wrap:balance}
+h3{font-size:1.55rem;margin:0 0 .3em}
+p{margin:0 0 1em;max-width:36em}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1160px;margin:auto;padding:0 24px}
+.stripe{height:18px;background:repeating-linear-gradient(-45deg,var(--ink) 0 18px,var(--yellow) 18px 36px)}
+.btn{display:inline-block;background:var(--yellow);color:var(--ink);text-decoration:none;font-size:1.5rem;padding:.72em 1.1em;border:4px solid var(--ink);border-radius:20px;box-shadow:0 7px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translateY(2px);box-shadow:0 5px 0 var(--ink)}
+.btn:active{transform:translateY(7px);box-shadow:none}
+:focus-visible{outline:4px solid #1E88C9;outline-offset:4px}
+
+.hero{background:var(--sky);position:relative;overflow:hidden;padding-top:26px}
+.bar{display:flex;justify-content:space-between;align-items:center}
+.hero .logo{width:190px}
+.flag{width:clamp(74px,9vw,108px);height:auto;transform-origin:7% 100%;animation:wave 2.6s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-2deg) skewY(-2deg)}to{transform:rotate(2deg) skewY(3deg)}}
+.hero h1{margin-top:26px}
+.hero p{font-size:1.25rem;margin:22px 0 26px;font-weight:500}
+.hero .fine{font-size:1rem;margin-top:22px;max-width:23em}
+.lane{position:relative;height:300px;margin-top:-40px}
+.hills{position:absolute;inset:auto 0 100px;height:120px;background:radial-gradient(circle at 50% 100%,#7CCB74 0 119px,transparent 120px) 0 0/300px 120px repeat-x;animation:slide 24s linear infinite}
+@keyframes slide{to{background-position-x:-300px}}
+.tar{position:absolute;inset:auto 0 0;height:104px;background:var(--road);border-top:8px solid var(--ink)}
+.tar::after{content:"";position:absolute;inset:62px 0 auto;height:9px;background:repeating-linear-gradient(90deg,var(--cream) 0 60px,transparent 60px 120px);background-size:120px;animation:dash .7s linear infinite}
+@keyframes dash{to{background-position-x:-120px}}
+.ride{--drift:24px;position:absolute;bottom:34px;width:clamp(150px,25vw,290px);animation:drift 9s ease-in-out infinite alternate}
+.ride>img:last-child{animation:bump .45s ease-in-out infinite alternate}
+.ride .say{position:absolute;width:62%;bottom:88%;left:19%;transform-origin:50% 100%;transition:transform .38s cubic-bezier(.3,1.7,.5,1)}
+.ride .say.off{transform:scale(0);transition:transform .16s ease-in}
+.r1{left:44%}.r2{left:71%;animation-duration:7s;animation-delay:-3s}
+@keyframes drift{from{transform:translateX(calc(var(--drift)*-1))}to{transform:translateX(var(--drift))}}
+@keyframes bump{to{transform:translateY(-4px)}}
+
+section{padding:88px 0}
+.how{display:grid;grid-template-columns:1fr minmax(0,320px);gap:64px;align-items:center}
+.how ol{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:26px}
+.how li p{margin:0}
+.phone{border:9px solid var(--ink);border-radius:42px;overflow:hidden;background:var(--ink);rotate:2.5deg}
+.phone img{border-radius:32px}
+
+.band{background:var(--yellow);border-block:6px solid var(--ink)}
+.stage{position:relative;height:230px;background:var(--sky);border:5px solid var(--ink);border-radius:26px;overflow:hidden;margin-top:30px;touch-action:pan-y}
+.stage .tar{height:74px}.stage .tar::after{inset:44px 0 auto;height:7px}
+.stage img{position:absolute;bottom:24px;width:clamp(96px,17vw,180px);user-select:none}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#far{cursor:grab}
+#status{position:absolute;top:16px;left:16px;margin:0;font-weight:800;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:5px 13px}
+#status.bad{background:var(--red);color:#fff}
+.slide{display:flex;gap:16px;align-items:center;margin-top:20px;font-weight:700}
+.slide input{flex:1;height:44px;accent-color:var(--ink)}
+
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 30px}
+.tab{font-size:1.2rem;padding:.55em 1em;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--yellow)}
+.wall{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;min-height:20em;align-content:start}
+.wall img{width:100%;max-width:210px;margin:auto;animation:pop .45s cubic-bezier(.3,1.7,.5,1) backwards;animation-delay:calc(var(--i)*45ms)}
+@keyframes pop{from{transform:scale(0) rotate(-12deg)}}
+
+.facts{background:var(--ink);color:var(--cream)}
+.facts dl{display:grid;grid-template-columns:1fr 1fr;gap:34px 60px;margin:34px 0 0}
+.facts dt{font-family:Lilita;font-size:1.5rem;color:var(--yellow);margin-bottom:.25em}
+.facts dd{margin:0;max-width:32em}
+.talkback{display:grid;grid-template-columns:1fr 1.1fr;gap:28px 64px;align-items:start}
+.talkback label{display:block;font-weight:700;margin:0 0 6px}
+.talkback textarea,.talkback input{width:100%;font:inherit;color:inherit;padding:13px 15px;margin-bottom:20px;background:#fff;border:4px solid var(--ink);border-radius:18px;resize:vertical}
+.talkback .trap{position:absolute;left:-9999px;width:1px}
+.talkback .btn{cursor:pointer}.talkback .btn:disabled{opacity:.6;cursor:default}
+#said{margin:22px 0 0;font-weight:700;min-height:1.6em}
+.get{text-align:center;background:var(--sky)}
+.get img{width:150px;margin:0 auto 26px}
+.get p{margin-inline:auto}
+.get .btn{margin:10px 0 22px}
+footer{padding:26px 0;font-size:1rem}
+@media(max-width:760px){
+  section{padding:60px 0}.how,.talkback,.facts dl{grid-template-columns:1fr;gap:36px}
+  .phone{max-width:270px;margin:auto}.wall{grid-template-columns:repeat(2,1fr)}
+  .ride{--drift:7px;width:42vw}.r1{left:5%}.r2{left:53%}.lane{height:250px}.hero p{font-size:1.12rem}
+}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="bar">
+      <img class="logo" src="img/logo.png" alt="RoadTalkie" width="1010" height="430">
+      <svg class="flag" viewBox="0 0 132 92" role="img" aria-label="Flag of Nigeria">
+        <path d="M9 6V90" stroke="#1D1B26" stroke-width="8" stroke-linecap="round"/>
+        <g clip-path="url(#cloth)"><path fill="#008751" d="M12 0h38v80H12zM88 0h40v80H88z"/><path fill="#fff" d="M50 0h38v80H50z"/></g>
+        <clipPath id="cloth"><path d="M12 10q29-12 58 0t58 0v56q-29 12-58 0t-58 0z"/></clipPath>
+        <path d="M12 10q29-12 58 0t58 0v56q-29 12-58 0t-58 0z" fill="none" stroke="#1D1B26" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h1>Talk to the car beside you.</h1>
+    <p>RoadTalkie turns your Android phone into a walkie-talkie for the road. No internet, no phone numbers, no winding down.</p>
+    <a class="btn" href="roadtalkie.apk" download>Download for Android</a>
+    <p class="fine">Free.</p>
+  </div>
+  <div class="lane" aria-hidden="true">
+    <div class="hills"></div><div class="tar"></div>
+    <div class="ride r1"><img class="say" src="img/say-red-traffic.png" alt=""><img src="img/hero-red.png" alt=""></div>
+    <div class="ride r2"><img class="say" src="img/say-navy-gbege.png" alt=""><img src="img/hero-navy.png" alt=""></div>
+  </div>
+</header>
+<div class="stripe"></div>
+
+<main>
+<section><div class="wrap how">
+  <div>
+    <h2>See who is around you</h2>
+    <ol>
+      <li><h3>Build your car</h3><p>Pick the make, model, year and paint. Snap a photo and the app matches the colour. That toy car is how other drivers see you.</p></li>
+      <li><h3>Watch the road fill up</h3><p>Cars with RoadTalkie show up in front, behind or beside you, about where they really are.</p></li>
+      <li><h3>Tap a car and knock</h3><p>If they answer, hold the big button and talk. If they don't, no harm done.</p></li>
+      <li><h3>Or go on open air</h3><p>Flat tyre? Need fuel? Ask every nearby driver who has open air on, all at once.</p></li>
+    </ol>
+  </div>
+  <div class="phone"><img src="img/screen-road.png" alt="The RoadTalkie road screen, with your car in the middle and other cars around it" width="540" height="1200"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>The rubber band knows</h2>
+  <p>While you talk, a band joins your two cars. It stretches as you drift apart and warns you before the signal snaps. Pull it and see.</p>
+  <div class="stage" id="stage">
+    <div class="tar"></div>
+    <svg aria-hidden="true"><path id="b1" fill="none" stroke="#1D1B26" stroke-linecap="round"/><path id="b2" fill="none" stroke-linecap="round"/></svg>
+    <img id="near" src="img/band-near.png" alt="" draggable="false"><img id="far" src="img/band-far.png" alt="" draggable="false">
+    <p id="status" role="status"></p>
+  </div>
+  <label class="slide">Distance <input id="gap" type="range" min="0" max="100" value="30"></label>
+</div></section>
+
+<section><div class="wrap">
+  <h2>43 stickers that speak road</h2>
+  <p>No typing. One tap and your own car pulls the face, in your own paint.</p>
+  <div class="tabs" role="tablist" aria-label="Sticker moods"></div>
+  <div class="wall" id="wall" role="tabpanel" aria-live="polite"></div>
+</div></section>
+
+<section class="facts"><div class="wrap">
+  <h2>Straight talk</h2>
+  <dl>
+    <div><dt>How far does it reach?</dt><dd>Up to about 100 metres in the open. Expect less between moving cars.</dd></div>
+    <div><dt>Does it use data?</dt><dd>No. Phones link directly by Bluetooth and Wi-Fi, and GPS works without internet. You only need data to download the app, sign up and get updates.</dd></div>
+    <div><dt>Who can call me?</dt><dd>Only phones that have been driven recently can knock, and nobody hears you until you answer. One tap blocks a car.</dd></div>
+    <div><dt>What do others see?</dt><dd>Your toy car, the name you gave it, and where it is while you are in range. Never your phone number or plate.</dd></div>
+    <div><dt>What do you keep about me?</dt><dd>Your name and email if you sign up, which is optional. We also count each phone once, with a scrambled ID. We never receive your location or your talks. If a driver reports a car, we can tell which phone it was. Delete your account in the app whenever you like.</dd></div>
+    <div><dt>How do I get updates?</dt><dd>The app tells you when a new version is out, next time your phone is online and you are parked.</dd></div>
+  </dl>
+</div></section>
+
+<section id="talkback" hidden><div class="wrap talkback">
+  <div>
+    <h2>How is the ride?</h2>
+    <p>Tell us what works, what doesn't, or a sticker you want to see. We read everything.</p>
+  </div>
+  <form id="feedback" method="post">
+    <label for="msg">Your feedback</label><textarea id="msg" name="message" rows="5" maxlength="1000" required></textarea>
+    <label for="mail">Email, if you want a reply</label><input id="mail" name="email" type="email" maxlength="200" autocomplete="email">
+    <input class="trap" name="nickname" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn">Send feedback</button>
+    <p id="said" role="status"></p>
+  </form>
+</div></section>
+
+<section class="get"><div class="wrap">
+  <img src="img/icon.png" alt="" width="512" height="512">
+  <h2>Oya, hit the road</h2>
+  <a class="btn" href="roadtalkie.apk" download>Download for Android</a>
+  <p>Open the file and allow the install when Android asks. Then get a friend to do the same, because it takes two cars to talk.</p>
+  <p><strong>Set it up before you drive, and keep your eyes on the road.</strong></p>
+</div></section>
+</main>
+<div class="stripe"></div>
+<footer><div class="wrap">RoadTalkie. Made for Nigerian roads.</div></footer>
+
+<script>
+const moods = {
+  Greet: 'howfar thanks respect finecar noworry safe bye',
+  Ask: 'letmein goahead wait abeg sorry follow',
+  Find: 'where traffic fuel vulca findvulca helptyre olopa lastma',
+  Vex: 'vex gbege hurry move horn lane phone',
+  Yab: 'nosabi wetindrive nawa drivego acon noac laugh',
+  Warn: 'danger tyre boot door lights reverse slow pothole',
+};
+const captions = {"howfar": "How far!", "thanks": "Thank you!", "respect": "Respect!", "finecar": "Clean whip!", "noworry": "No wahala", "safe": "Safe journey", "bye": "Later!", "letmein": "Let me enter", "goahead": "Oya, enter", "wait": "Wait small", "abeg": "Abeg...", "sorry": "Sorry o!", "follow": "Follow me", "where": "Where you dey go?", "traffic": "Shey traffic dey front?", "fuel": "Fuel station dey this road?", "vulca": "Shey vulcanizer dey close?", "findvulca": "I dey find vulcanizer o", "helptyre": "My tire don less o, who fit help me?", "olopa": "Shey olopa dey front?", "lastma": "Shey Lastma dey front?", "vex": "Wetin be this?", "gbege": "This go-slow!", "hurry": "I dey rush", "move": "Oga, move!", "horn": "Easy with the horn!", "lane": "Pick one lane!", "phone": "Drop your phone!", "nosabi": "You no sabi drive", "wetindrive": "Wetin you dey drive sef?", "nawa": "Na wao!", "drivego": "You go driving school?!", "acon": "You on AC for your car?", "noac": "You no get AC", "laugh": "E choke!", "danger": "Danger ahead", "tyre": "Check your tyre", "boot": "Your boot is open", "door": "Door no close", "lights": "Your lights are off", "reverse": "I wan reverse", "slow": "Slow down", "pothole": "Big pothole!"};
+const tabs = document.querySelector('.tabs'), wall = document.getElementById('wall');
+function show(mood) {
+  for (const t of tabs.children) {
+    const on = t.textContent === mood;
+    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+  }
+  wall.innerHTML = moods[mood].split(' ').map((s, i) =>
+    `<img style="--i:${i}" src="img/sticker-${s}.png" alt="${captions[s] || s}" width="408" height="444">`).join('');
+}
+for (const m of Object.keys(moods)) {
+  const b = document.createElement('button');
+  b.className = 'tab'; b.type = 'button'; b.role = 'tab'; b.textContent = m; b.onclick = () => show(m);
+  tabs.append(b);
+}
+tabs.onkeydown = e => {
+  const step = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (!step) return;
+  const all = [...tabs.children], n = all[(all.indexOf(document.activeElement) + step + all.length) % all.length];
+  n.focus(); show(n.textContent);
+};
+show('Yab');
+
+// Where the server is comes from release.json, so it can move without touching this page.
+let server = null;
+fetch('release.json', {cache: 'no-cache'}).then(r => r.json()).then(j => {
+  if (!j.api) return;
+  server = new URL(j.api, location.href);
+  // Any answer at all means it is there. No answer, no form.
+  return fetch(server).then(() => { document.getElementById('talkback').hidden = false; });
+}).catch(() => {});
+
+// Counts taps on Download. Nothing about the visitor is kept.
+for (const a of document.querySelectorAll('a[download]')) a.addEventListener('click', () => server && navigator.sendBeacon(server + '?do=download', '{}'));
+
+const form = document.getElementById('feedback'), said = document.getElementById('said');
+let noteId = crypto.randomUUID?.() ?? String(Math.random());
+form.onsubmit = async e => {
+  e.preventDefault();
+  const send = form.querySelector('button');
+  send.disabled = true; said.textContent = 'Sending...';
+  try {
+    const r = await fetch(server + '?do=feedback', {method: 'POST', body: JSON.stringify({...Object.fromEntries(new FormData(form)), id: noteId, from: 'website'})});
+    const j = await r.json();
+    said.textContent = r.ok ? 'Got it. Thank you!' : j.error;
+    if (r.ok) { form.reset(); noteId = crypto.randomUUID?.() ?? String(Math.random()); }
+  } catch { said.textContent = 'That did not send. Check your internet and try again.'; }
+  send.disabled = false;
+};
+
+// The two cars up top: one asks, the other answers.
+// Keep in step with redSays and navySays in tool/render_art.dart.
+const chats = ['red-traffic navy-gbege', 'navy-fuel red-follow', 'navy-lastma red-slow',
+  'red-helptyre navy-noworry', 'navy-boot red-thanks', 'red-drivego navy-sorry', 'navy-finecar red-respect'];
+const mouths = {red: document.querySelector('.r1 .say'), navy: document.querySelector('.r2 .say')};
+const nap = ms => new Promise(r => setTimeout(r, ms));
+async function chatter() {
+  for (let i = 1; ; i = (i + 1) % chats.length) {
+    const lines = chats[i].split(' ').map(l => ({who: mouths[l.split('-')[0]], art: Object.assign(new Image(), {src: `img/say-${l}.png`})}));
+    await nap(3000);
+    for (const m of Object.values(mouths)) m.classList.add('off');
+    await nap(500);
+    for (const {who, art} of lines) {
+      await art.decode().catch(() => {});
+      who.src = art.src; who.classList.remove('off');
+      await nap(1300);
+    }
+  }
+}
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) chatter();
+
+// The rubber band.
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const near = $('near'), far = $('far'), stage = $('stage'), gap = $('gap'), note = $('status');
+let shown = 30, last = '';
+function draw(ms) {
+  const v = +gap.value; shown += still ? v - shown : (v - shown) * .16;
+  const w = stage.clientWidth, h = stage.clientHeight, cw = near.clientWidth, t = ms / 1000;
+  const x1 = 14, x2 = 14 + cw + 14 + (w - cw * 2 - 42) * shown / 100, y = h - 24 - cw * .19;
+  near.style.left = x1 + 'px'; far.style.left = x2 + 'px';
+  const s = shown / 100, snapped = v > 96, bad = v > 78;
+  const a = x1 + cw - 5, b = x2 + 5, shake = still ? 0 : bad ? Math.sin(t * 38) * 5 : Math.sin(t * 5) * 3 * (1 - s);
+  const d = snapped ? `M${a} ${y}q14 6 18 22M${b} ${y}q-14 6 -18 22`
+    : `M${a} ${y}Q${(a + b) / 2} ${y + (26 * (1 - s) + shake) * 2} ${b} ${y}`;
+  const wide = 12 - 6 * s;
+  $('b1').setAttribute('d', d); $('b2').setAttribute('d', d);
+  $('b1').setAttribute('stroke-width', wide + 6); $('b2').setAttribute('stroke-width', wide);
+  $('b2').setAttribute('stroke', bad ? '#E8432E' : s > .45 ? '#FFC21A' : '#2FA35B');
+  const text = snapped ? 'Out of range. The band snapped!' : bad ? 'You will lose each other soon' : `About ${Math.max(5, Math.round(v / 5) * 5)} m, in front`;
+  if (text !== last) { note.textContent = last = text; note.className = bad ? 'bad' : ''; }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+far.onpointerdown = e => {
+  far.setPointerCapture(e.pointerId);
+  const x0 = e.clientX, v0 = +gap.value, span = stage.clientWidth - near.clientWidth * 2 - 42;
+  far.onpointermove = m => { gap.value = v0 + (m.clientX - x0) / span * 100; };
+  far.onpointerup = far.onpointercancel = () => { far.onpointermove = null; };
+};
+</script>
+</body>
+</html>
