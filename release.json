@@ -1,8 +1,8 @@
 {
- "build": 3,
- "name": "1.0.2",
+ "build": 4,
+ "name": "1.0.3",
  "oldest": 1,
- "notes": "Tidier name tags and stickers on the road",
+ "notes": "Fixes phones that said Can't listen yet",
  "home": "https://uchesokocha.github.io/roadtalkie/",
  "api": "https://igbowithprince.com/roadt/"
 }
