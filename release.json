@@ -1,8 +1,8 @@
 {
- "build": 4,
- "name": "1.0.3",
+ "build": 5,
+ "name": "1.0.4",
  "oldest": 1,
- "notes": "Fixes phones that said Can't listen yet",
+ "notes": "News page with pictures, and cleaner car names",
  "home": "https://uchesokocha.github.io/roadtalkie/",
  "api": "https://igbowithprince.com/roadt/"
 }
