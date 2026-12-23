@@ -1,8 +1,8 @@
 {
- "build": 5,
- "name": "1.0.4",
+ "build": 6,
+ "name": "1.0.5",
  "oldest": 1,
- "notes": "News page with pictures, and cleaner car names",
+ "notes": "Small improvements to sign-up",
  "home": "https://uchesokocha.github.io/roadtalkie/",
  "api": "https://igbowithprince.com/roadt/"
 }
